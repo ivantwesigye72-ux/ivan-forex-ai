@@ -1,13 +1,12 @@
-
 {
+  "id": "/",
   "name": "Ivan Forex AI",
-  "short_name": "Ivan Forex",
-  "description": "Ivan Forex AI Trading Signals",
+  "short_name": "Ivan AI",
+  "description": "AI Forex Trading Signals",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#07111f",
   "theme_color": "#07111f",
-  "icons": []
+  "orientation": "portrait"
 }

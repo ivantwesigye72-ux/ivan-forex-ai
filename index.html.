@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>Ivan Forex AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#fff;font-family:Arial,sans-serif;padding:18px}
+header{text-align:center;padding:20px 0}
+h1{color:#36d6a5;margin-bottom:5px}
+.sub{color:#9aadc3}
+.card{background:#111f31;border:1px solid #263b52;border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;color:#b6c6d8;margin:12px 0 7px}
+select,input{width:100%;padding:13px;background:#07111f;color:white;border:1px solid #39516c;border-radius:8px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#20c997;color:#061b18;font-weight:bold;font-size:16px;margin-top:16px}
+.signal{text-align:center;padding:20px;border-radius:10px;background:#07111f;margin-top:15px}
+#result{font-size:27px;font-weight:bold;color:#f4c542}
+.small{font-size:13px;color:#9aadc3;line-height:1.6}
+footer{text-align:center;color:#7890a8;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>IVAN FOREX AI</h1>
+<div class="sub">Smart Forex Analysis Dashboard</div>
+<p class="small">Your trading assistant | Demo-first system</p>
+</header>
+
+<div class="card">
+<h3>Market Analysis</h3>
+
+<label>Select Currency Pair</label>
+<select id="pair">
+<option>EUR/USD</option>
+<option>GBP/USD</option>
+<option>USD/JPY</option>
+<option>USD/CHF</option>
+<option>AUD/USD</option>
+<option>USD/CAD</option>
+<option>NZD/USD</option>
+<option>XAU/USD</option>
+</select>
+
+<label>Current Market Price</label>
+<input id="price" type="number" step="any" placeholder="Enter current price">
+
+<label>Market Trend</label>
+<select id="trend">
+<option value="">Select trend</option>
+<option value="bullish">Bullish</option>
+<option value="bearish">Bearish</option>
+<option value="sideways">Sideways</option>
+</select>
+
+<label>RSI Value (0–100)</label>
+<input id="rsi" type="number" min="0" max="100" placeholder="Enter RSI value">
+
+<button onclick="analyze()">ANALYZE MARKET</button>
+
+<div class="signal">
+<div class="small">ANALYSIS RESULT</div>
+<div id="result">WAIT</div>
+<p id="details" class="small">Enter market information to begin.</p>
+</div>
+</div>
+
+<div class="card">
+<h3>Risk Management</h3>
+<p class="small">Risk per trade: 0.5% maximum for initial demo testing.</p>
+<p class="small">Always calculate position size before entering a trade. Never risk money you cannot afford to lose.</p>
+</div>
+
+<div class="card">
+<h3>System Status</h3>
+<p id="status" class="small">Dashboard loaded. Live market connection not yet configured.</p>
+<p class="small">Platform target: Exness MT5 Demo</p>
+<p class="small">Mode: Analysis only. No automatic trades.</p>
+</div>
+
+<footer>IVAN FOREX AI © 2026</footer>
+
+<script>
+function analyze(){
+ const pair=document.getElementById("pair").value;
+ const price=Number(document.getElementById("price").value);
+ const trend=document.getElementById("trend").value;
+ const rsi=Number(document.getElementById("rsi").value);
+ const result=document.getElementById("result");
+ const details=document.getElementById("details");
+
+ if(!price || price<=0 || !trend ||
+    document.getElementById("rsi").value==="" ||
+    rsi<0 || rsi>100){
+   result.textContent="WAIT";
+   details.textContent="Enter a valid price, market trend and RSI.";
+   return;
+ }
+
+ let signal="WAIT";
+ let reason="Market conditions are not sufficiently aligned.";
+
+ if(trend==="bullish" && rsi>=50 && rsi<=70){
+   signal="BUY";
+   reason="Bullish trend and RSI confirmation.";
+ }
+ else if(trend==="bearish" && rsi>=30 && rsi<=50){
+   signal="SELL";
+   reason="Bearish trend and RSI confirmation.";
+ }
+
+ result.textContent=signal;
+ details.textContent=pair+" | Price: "+price+
+ " | "+reason+
+ " This is a basic educational rule, not a verified live trading signal.";
+}
+</script>
+</body>
+</html>

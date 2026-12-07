@@ -4,11 +4,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <meta name="theme-color" content="#07111f">
   <meta name="description" content="Ivan Forex AI trading signals">
-  <link rel="manifest" href="/manifest.json">
+
+  <link rel="manifest" href="/manifest.webmanifest">
+
   <title>Ivan Forex AI</title>
 </head>
+
 <body>
   <div id="root"></div>
 
@@ -16,11 +20,15 @@
 
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("/sw.js");
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js")
+          .catch(function (error) {
+            console.error("Service Worker registration failed:", error);
+          });
       });
     }
   </script>
 </body>
 </html>
+
 

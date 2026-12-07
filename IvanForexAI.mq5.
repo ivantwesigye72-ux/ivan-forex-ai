@@ -1,0 +1,141 @@
+
+#property strict
+#property version "1.00"
+#property description "Ivan Forex AI MT5 Trading Engine"
+
+#include <Trade/Trade.mqh>
+CTrade trade;
+
+input double RiskPercent = 0.5;
+input int StopLossPoints = 300;
+input double RewardRiskRatio = 2.0;
+input int FastEMA = 20;
+input int SlowEMA = 50;
+input ulong MagicNumber = 7122026;
+
+string Pairs[] = {
+   "EURUSD",
+   "GBPUSD",
+   "USDJPY",
+   "AUDUSD",
+   "USDCAD",
+   "XAUUSD"
+};
+
+datetime lastBar[];
+
+int OnInit()
+{
+   trade.SetExpertMagicNumber(MagicNumber);
+   ArrayResize(lastBar, ArraySize(Pairs));
+   ArrayInitialize(lastBar, 0);
+   Print("Ivan Forex AI Engine started.");
+   return INIT_SUCCEEDED;
+}
+
+void OnTick()
+{
+   for(int i = 0; i < ArraySize(Pairs); i++)
+      AnalysePair(i);
+}
+
+void AnalysePair(int index)
+{
+   string symbol = Pairs[index];
+
+   if(!SymbolSelect(symbol, true))
+      return;
+
+   datetime bar = iTime(symbol, PERIOD_M15, 0);
+   if(bar == 0 || bar == lastBar[index])
+      return;
+
+   lastBar[index] = bar;
+
+   if(PositionSelect(symbol))
+      return;
+
+   int fast = iMA(symbol, PERIOD_M15, FastEMA, 0,
+                  MODE_EMA, PRICE_CLOSE);
+   int slow = iMA(symbol, PERIOD_M15, SlowEMA, 0,
+                  MODE_EMA, PRICE_CLOSE);
+
+   if(fast == INVALID_HANDLE || slow == INVALID_HANDLE)
+      return;
+
+   double f[], s[];
+   ArraySetAsSeries(f, true);
+   ArraySetAsSeries(s, true);
+
+   bool copied =
+      CopyBuffer(fast, 0, 1, 1, f) == 1 &&
+      CopyBuffer(slow, 0, 1, 1, s) == 1;
+
+   IndicatorRelease(fast);
+   IndicatorRelease(slow);
+
+   if(!copied)
+      return;
+
+   if(f[0] > s[0])
+      OpenTrade(symbol, ORDER_TYPE_BUY);
+
+   else if(f[0] < s[0])
+      OpenTrade(symbol, ORDER_TYPE_SELL);
+}
+
+void OpenTrade(string symbol, ENUM_ORDER_TYPE type)
+{
+   double point = SymbolInfoDouble(symbol, SYMBOL_POINT);
+   double ask = SymbolInfoDouble(symbol, SYMBOL_ASK);
+   double bid = SymbolInfoDouble(symbol, SYMBOL_BID);
+
+   if(point <= 0 || ask <= 0 || bid <= 0)
+      return;
+
+   double price = (type == ORDER_TYPE_BUY) ? ask : bid;
+
+   double sl = (type == ORDER_TYPE_BUY)
+      ? price - StopLossPoints * point
+      : price + StopLossPoints * point;
+
+   double tp = (type == ORDER_TYPE_BUY)
+      ? price + StopLossPoints * point * RewardRiskRatio
+      : price - StopLossPoints * point * RewardRiskRatio;
+
+   double riskMoney =
+      AccountInfoDouble(ACCOUNT_EQUITY) * RiskPercent / 100.0;
+
+   double tickSize = SymbolInfoDouble(symbol, SYMBOL_TRADE_TICK_SIZE);
+   double tickValue = SymbolInfoDouble(symbol, SYMBOL_TRADE_TICK_VALUE);
+
+   if(tickSize <= 0 || tickValue <= 0)
+      return;
+
+   double lossPerLot =
+      (MathAbs(price - sl) / tickSize) * tickValue;
+
+   if(lossPerLot <= 0)
+      return;
+
+   double volume = riskMoney / lossPerLot;
+
+   double minLot = SymbolInfoDouble(symbol, SYMBOL_VOLUME_MIN);
+   double maxLot = SymbolInfoDouble(symbol, SYMBOL_VOLUME_MAX);
+   double step = SymbolInfoDouble(symbol, SYMBOL_VOLUME_STEP);
+
+   if(step <= 0 || volume < minLot)
+      return;
+
+   volume = MathMin(maxLot, volume);
+   volume = MathFloor(volume / step) * step;
+   volume = NormalizeDouble(volume, 2);
+
+   if(volume < minLot)
+      return;
+
+   if(type == ORDER_TYPE_BUY)
+      trade.Buy(volume, symbol, 0, sl, tp, "Ivan Forex AI BUY");
+   else
+      trade.Sell(volume, symbol, 0, sl, tp, "Ivan Forex AI SELL");
+}
